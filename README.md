@@ -18,6 +18,7 @@
 - 同期：GitHub の非公開 Gist に学習記録を保存（⚙設定でトークンを入力。各端末で一度だけ）
 
 ## スマホ版（公開サイト＋非公開データ）
+- 公開URL：https://kahoo-de3.github.io/takken-study/ （このリポジトリの main /docs）
 - アプリ本体（docs/ の HTML・JS・CSS・アイコン・sw.js・manifest）だけを公開リポジトリの GitHub Pages で配信する。問題データ（docs/data/*.json）は置かない
 - 問題データは非公開リポジトリ（既定 `kahoo-de3/takken-data`、⚙設定で変更可）の直下に books/questions/textq/kami.json を置き、アプリが GitHub API（トークン）で読み込んで端末の Cache Storage に保存する。起動時に最新コミットを確認し、更新があれば取り直す
 - トークン（Fine-grained）：Repository access＝takken-data のみ・Contents: Read-only、Account permissions＝Gists: Read and write
