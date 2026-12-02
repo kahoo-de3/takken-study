@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>宅建 2027 学習ノート</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="宅建2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<header class="top">
+  <div class="brand">宅建 2027 <span>学習ノート</span></div>
+  <div class="count" id="countdown"></div>
+  <button class="sync" id="syncBadge" title="同期の状態">—</button>
+</header>
+
+<main>
+  <!-- ===== 演習 ===== -->
+  <section id="view-practice" class="view active">
+    <div class="card setup" id="setup">
+      <h2>読んだ範囲から出題</h2>
+      <label class="field"><span>テキスト</span>
+        <select id="book"></select>
+      </label>
+      <div class="range">
+        <label class="field"><span>ページ（から）</span><select id="pfrom"></select></label>
+        <span class="tilde">〜</span>
+        <label class="field"><span>ページ（まで）</span><select id="pto"></select></label>
+      </div>
+      <div class="field"><span>出題形式</span>
+        <div class="seg" id="mode">
+          <button data-v="mc" class="on">過去問 4肢択一</button>
+          <button data-v="tf">過去問 一問一答</button>
+          <button data-v="kb">問題集 4肢択一</button>
+          <button data-v="kt">問題集 一問一答</button>
+          <button data-v="tq">テキストの○×</button>
+        </div>
+      </div>
+      <div class="field"><span>絞り込み</span>
+        <div class="seg small" id="filter">
+          <button data-v="all" class="on">すべて</button>
+          <button data-v="new">未回答</button>
+          <button data-v="wrong">間違えた</button>
+          <button data-v="due">復習日が来た</button>
+        </div>
+      </div>
+      <label class="field"><span>出題数</span>
+        <select id="count">
+          <option value="10">10問</option>
+          <option value="20" selected>20問</option>
+          <option value="30">30問</option>
+          <option value="50">50問</option>
+          <option value="0">範囲内のすべて</option>
+        </select>
+      </label>
+      <label class="field"><span>出題の順番</span>
+        <select id="order">
+          <option value="freq">過去問でよく出るテーマから（出題頻度の高い順）</option>
+          <option value="page">テキストのページ順</option>
+          <option value="random">ランダム</option>
+        </select>
+      </label>
+      <div class="field inline">
+        <label><input type="checkbox" id="hideChanged" checked> 法改正で成り立たない問題を除く</label>
+      </div>
+      <p class="hit" id="hit"></p>
+      <button class="primary" id="start">はじめる</button>
+    </div>
+
+    <div class="card quiz hidden" id="quiz">
+      <div class="qhead">
+        <button class="ghost" id="quit">← 範囲選択へ</button>
+        <span id="qpos"></span>
+        <button class="ghost" id="finish">結果を見る</button>
+      </div>
+      <div class="qmeta" id="qmeta"></div>
+      <div class="qbody" id="qbody"></div>
+      <div class="answers" id="answers"></div>
+      <div class="result hidden" id="result"></div>
+      <div class="qnav hidden" id="qnav">
+        <button class="ghost" id="prev">前へ</button>
+        <button class="primary" id="next">次へ</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="report"></div>
+  </section>
+
+  <!-- ===== 本試験 ===== -->
+  <section id="view-exam" class="view">
+    <div class="card" id="examSetup">
+      <h2>本試験モード（50問・2時間）</h2>
+      <p class="note">テキストを一通り読み終えてからの仕上げ用です。登録講習修了者は問46〜50が免除されます。</p>
+      <label class="field"><span>年度</span><select id="examSel"></select></label>
+      <label class="field inline"><input type="checkbox" id="examMenjo"> 登録講習修了者（5問免除）として解く</label>
+      <button class="primary" id="examStart">開始する</button>
+      <div id="examHistory"></div>
+    </div>
+    <div class="card hidden" id="examRun">
+      <div class="qhead">
+        <button class="ghost" id="examQuit">中断</button>
+        <span class="timer" id="examTimer">2:00:00</span>
+        <button class="ghost" id="examSubmit">採点する</button>
+      </div>
+      <div class="sheet" id="examSheet"></div>
+      <div class="qmeta" id="examMeta"></div>
+      <div class="qbody" id="examBody"></div>
+      <div class="answers" id="examAnswers"></div>
+      <div class="qnav">
+        <button class="ghost" id="examPrev">前の問題</button>
+        <button class="ghost" id="examNext">次の問題</button>
+      </div>
+    </div>
+    <div class="card hidden" id="examResult"></div>
+  </section>
+
+  <!-- ===== 記録 ===== -->
+  <section id="view-stats" class="view">
+    <div class="card" id="stats"></div>
+  </section>
+
+  <!-- ===== 設定 ===== -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2>トークン（問題データの読み込み・PC⇔スマホの同期）</h2>
+      <p class="note">問題データは、あなたの GitHub の非公開リポジトリから読み込みます。学習記録は非公開 Gist に保存して、PCとスマホで共有します。各端末で一度だけ、下にトークンを入力してください。</p>
+      <details class="howto"><summary>トークンの作り方</summary>
+        <ol>
+          <li>GitHub にログインし <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b></li>
+          <li>Token name は「takken-study」など。Expiration は試験後（2027年11月頃）まで</li>
+          <li><b>Repository access</b> を <b>Only select repositories</b> にして、<b>takken-data</b> だけを選ぶ</li>
+          <li><b>Repository permissions → Contents</b> を <b>Read-only</b> に</li>
+          <li><b>Account permissions → Gists</b> を <b>Read and write</b> に（ほかは何も付けない）</li>
+          <li>作成されたトークン（github_pat_…）をコピーして下に貼り付け</li>
+        </ol>
+        <p>トークンはこの端末のブラウザ内にだけ保存され、GitHub 以外には送信しません。</p>
+      </details>
+      <label class="field"><span>トークン</span><input type="password" id="token" autocomplete="off" placeholder="github_pat_..."></label>
+      <div class="btnrow">
+        <button class="primary" id="tokenSave">保存して同期</button>
+        <button class="ghost" id="syncNow">今すぐ同期</button>
+        <button class="ghost" id="tokenClear">この端末のトークンを消す</button>
+      </div>
+      <p class="note" id="syncInfo"></p>
+    </div>
+    <div class="card">
+      <h2>試験日</h2>
+      <label class="field"><span>試験日（例年10月第3日曜。2027年は公告で確定）</span><input type="date" id="examDate"></label>
+    </div>
+    <div class="card">
+      <h2>バックアップ</h2>
+      <div class="btnrow">
+        <button class="ghost" id="exportBtn">学習記録を書き出す</button>
+        <label class="ghost filebtn">読み込む<input type="file" id="importFile" accept="application/json"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>問題データ</h2>
+      <p id="dataStatus"></p>
+      <label class="field"><span>データの保存場所（非公開リポジトリ owner/name）</span><input type="text" id="dataRepo" autocomplete="off" placeholder="kahoo-de3/takken-data"></label>
+      <div class="btnrow"><button class="ghost" id="dataRefresh">問題データを最新にする</button></div>
+      <div class="note" id="dataInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>スマホのホーム画面に追加</h2>
+      <p class="note">iPhone（Safari）：共有ボタン → 「ホーム画面に追加」　／　Android（Chrome）：︙メニュー → 「ホーム画面に追加」または「アプリをインストール」<br>
+      一度問題データを読み込めば、電波のない場所でも使えます（学習記録の同期は、次に通信できたときに行います）。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-view="practice" class="on"><i>✎</i>演習</button>
+  <button data-view="exam"><i>⏱</i>本試験</button>
+  <button data-view="stats"><i>▤</i>記録</button>
+  <button data-view="settings"><i>⚙</i>設定</button>
+</nav>
+<div class="toast hidden" id="toast"></div>
+<script src="app.js?v=11"></script>
+</body>
+</html>
