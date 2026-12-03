@@ -59,14 +59,15 @@ async function loadCachedData() {
   } catch { return null; }
 }
 function dataRepo() { return (S.set.dataRepo || '').trim(); }
+/* 問題データ4ファイルの版（GitHub上のファイルの sha を連結）。作業用の source/ だけを更新したときは変わらないので、取り直さない */
 async function repoHeadSha() {
-  const c = await gh(`/repos/${dataRepo()}/commits?per_page=1`);
-  return c && c[0] ? c[0].sha : '';
+  const ls = await gh(`/repos/${dataRepo()}/contents/`);
+  return DATA_FILES.map(f => ((ls || []).find(x => x.name === f + '.json') || {}).sha || '').join(',');
 }
 async function fetchRepoData(sha) {
   const out = {};
   for (const f of DATA_FILES) {
-    const r = await fetch(`https://api.github.com/repos/${dataRepo()}/contents/${f}.json?ref=${sha}`, {
+    const r = await fetch(`https://api.github.com/repos/${dataRepo()}/contents/${f}.json`, {
       headers: { Authorization: 'Bearer ' + token(), Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
     if (!r.ok) { const e = new Error(`${f}.json ${r.status}`); e.status = r.status; throw e; }
     out[f] = await r.json();
