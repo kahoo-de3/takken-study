@@ -45,7 +45,7 @@
 - 作業データは takken-data の `source/`（写真の切り抜き `source/wf/kami_img`・`quiz_img` は容量のため除外。元のPDF・写真から `tools/prep_*.py` で作り直せる）。takken-data を clone して `source/` をこのリポジトリ直下に置けば、README の手順（`tools/*.py`）がそのまま動く
 - `python -I tools/build_data.py .` → `docs/data/*.json` を takken-data の直下に commit & push すれば、スマホにも反映される
 - アプリ本体を変えたら、このリポジトリに push（`gh api repos/kahoo-de3/takken-study/pages/builds/latest` でビルド完了を確認）。JS/CSS を変えたら index.html の `?v=` を上げる
-- 素材（テキスト・過去問・問題集のPDF／写真）は各PCのローカルにだけあり、GitHub には置いていない
+- 素材（テキスト・過去問・問題集の写真PDF）は GitHub には置いていない。**ユーザーが個人の Google Drive に保管している**（写真から書き起こし直す・紙面で確かめるときだけ必要。普段の修正には不要）。必要になったらユーザーに手元へ置いてもらう
 
 ## 環境の注意（Windows）
 - PyMuPDF（fitz）はアプリ制御ポリシーでDLLがブロックされることがある → PDFの写真は `tools/pdf_jpegs.py`（純Python）で取り出す。PIL は使える
